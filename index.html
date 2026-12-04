@@ -62,9 +62,9 @@ button { font: inherit; color: inherit; }
 .search .ic { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; stroke: var(--ink-3); pointer-events: none; }
 #q { display: block; width: 100%; height: 40px; padding: 0 12px 0 36px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); font: 400 15px/1 var(--sans); caret-color: var(--petrol); }
 #q::placeholder { color: var(--ink-3); opacity: 1; }
-.groupby { display: flex; align-items: center; gap: 8px; }
-.groupby .caps { color: var(--mast-2); }
-#group { height: 40px; padding: 0 8px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
+.ctrl { display: flex; align-items: center; gap: 8px; }
+.ctrl .caps { color: var(--mast-2); white-space: nowrap; }
+.ctrl select { height: 40px; padding: 0 8px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
 
 /* Key line */
 .keybar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 10px 24px; border-bottom: 2px solid var(--ink); }
@@ -104,6 +104,7 @@ button { font: inherit; color: inherit; }
 .fv { display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 4px 8px; border-radius: 3px; font-size: 14px; line-height: 20px; cursor: pointer; }
 .fv:hover { background: var(--petrol-line); }
 .fv input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--petrol); }
+.fv .sw { flex: none; width: 9px; height: 9px; border-radius: 2px; background: var(--sw); border: 1px solid rgba(20, 24, 27, .14); }
 .fv .dots { transform: translateY(4px); }
 .fv .n { color: var(--ink-2); font-size: 13px; }
 .fv.zero, .fv.zero .n { color: var(--ink-3); }
@@ -111,9 +112,9 @@ button { font: inherit; color: inherit; }
 /* Register */
 .list { min-width: 0; padding: 0 24px 64px; }
 table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.c-phase { width: 104px; } .c-type { width: 168px; } .c-cost { width: 160px; } .c-status { width: 140px; }
+.c-phase { width: 116px; } .c-type { width: 176px; } .c-cost { width: 164px; } .c-status { width: 132px; }
 thead th { position: sticky; top: var(--mast-h); z-index: 2; height: var(--head-h); padding: 0 12px; border-bottom: 2px solid var(--ink); background: var(--paper); text-align: left; }
-thead th:first-child { padding-left: 32px; }
+thead th:first-child { padding-left: 64px; }
 thead th button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
 thead th button:hover { color: var(--petrol); }
 thead .ic { width: 9px; height: 9px; fill: currentColor; stroke: none; visibility: hidden; }
@@ -121,16 +122,24 @@ th[aria-sort="ascending"] .ic, th[aria-sort="descending"] .ic { visibility: visi
 th[aria-sort="descending"] .ic { transform: rotate(180deg); }
 tbody td { padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr.tool { cursor: pointer; }
+tr.tool.colored { background: var(--row-bg); }
 tr.tool.is-rec { background: var(--rec-bg); }
 tr.tool.is-rec td.lead { box-shadow: inset 3px 0 0 var(--petrol); }
 tr.tool:hover, tr.detail { background: var(--tint-2); }
+tr.tool.colored:hover { background: color-mix(in srgb, var(--row-bg) 90%, #0b5d70 10%); }
 tr.tool.is-rec:hover { background: var(--rec-hover); }
-tr.tool.open, tr.tool.is-rec.open, tr.detail { background: var(--tint); }
-td.lead { position: relative; padding-left: 32px; overflow-wrap: anywhere; }
-.exp { position: absolute; left: 2px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--ink-3); cursor: pointer; }
+tr.tool.open, tr.tool.colored.open, tr.tool.is-rec.open, tr.detail { background: var(--tint); }
+td.lead { position: relative; padding-left: 28px; overflow-wrap: anywhere; }
+.exp { position: absolute; left: 4px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--ink-3); cursor: pointer; }
+tr.tool.open .exp { top: 20px; transform: none; }
 .exp:hover { background: var(--petrol-line); color: var(--petrol); }
 .exp .ic { width: 10px; height: 10px; transition: transform 120ms; }
 .exp[aria-expanded="true"] .ic { transform: rotate(90deg); }
+.lead-in { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.favbox { flex: none; width: 26px; height: 26px; border-radius: 5px; background: rgba(255, 255, 255, .9); border: 1px solid rgba(20, 24, 27, .1); display: grid; place-items: center; overflow: hidden; }
+.fav { width: 20px; height: 20px; object-fit: contain; display: block; }
+.fav-fb { font: 700 12px/1 var(--sans); color: var(--ink-3); user-select: none; }
+.lead-txt { min-width: 0; flex: 1; }
 .t { font-weight: 700; text-decoration: none; }
 .t:hover, .t:focus-visible { text-decoration: underline; text-decoration-color: var(--petrol); }
 .marks { margin-left: 5px; color: var(--petrol); white-space: nowrap; }
@@ -138,9 +147,10 @@ td.lead { position: relative; padding-left: 32px; overflow-wrap: anywhere; }
 .marks .mk-rec { width: 11px; height: 11px; vertical-align: .18em; }
 .keybtn .mk-rec { width: 11px; height: 11px; }
 .marks .mk + .mk { margin-left: 2px; }
-.ann { margin-top: 1px; padding-left: 1.25em; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+.ann { margin-top: 2px; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
 tr.tool.open .ann { white-space: normal; overflow: visible; }
 td.attr { line-height: 1.3; overflow-wrap: anywhere; }
+td.attr .sw { display: inline-block; width: 8px; height: 8px; margin: 0 6px 1px 0; border-radius: 2px; background: var(--sw); border: 1px solid rgba(20, 24, 27, .14); vertical-align: middle; }
 td.st { color: var(--ink-3); }
 td.st.warn { color: var(--warn); }
 td.st.bad { color: var(--bad); }
@@ -168,10 +178,11 @@ tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink
   thead th { display: block; position: static; height: auto; padding: 4px 0; border: 0; }
   thead th:first-child { padding-left: 0; }
   tbody td { padding: 0 4px; border: 0; }
-  tr.tool { padding: 10px 0 12px; border-bottom: 1px solid var(--rule); }
+  tr.tool { padding: 10px 4px 12px; border-bottom: 1px solid var(--rule); }
   tr.tool.is-rec { border-left: 3px solid var(--petrol); padding-left: 8px; }
   tr.tool.is-rec td.lead { box-shadow: none; }
-  td.attr { display: inline-block; margin: 4px 16px 0 0; font-size: 14px; }
+  td.lead { padding-left: 24px; }
+  td.attr { display: inline-block; margin: 6px 16px 0 0; font-size: 14px; }
   td.attr::before { content: attr(data-label); margin-right: 6px; font-family: var(--sans); font-size: var(--caps); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
   td.st { color: inherit; }
   td.st.warn { color: var(--warn); }
@@ -229,7 +240,7 @@ tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink
       <label class="sr-only" for="q">Search tools</label>
       <input id="q" type="search" placeholder="Search titles, owners, sources…" autocomplete="off">
     </div>
-    <div class="groupby">
+    <div class="ctrl">
       <label class="caps" for="group">Group by</label>
       <select id="group">
         <option value="phase">Phase</option>
@@ -239,6 +250,15 @@ tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink
         <option value="guide">Discipline guide</option>
         <option value="cand">Candidate for</option>
         <option value="letter">Title (A–Z)</option>
+        <option value="">None</option>
+      </select>
+    </div>
+    <div class="ctrl">
+      <label class="caps" for="color">Color by</label>
+      <select id="color">
+        <option value="type" selected>Type</option>
+        <option value="phase">Phase</option>
+        <option value="cost">Cost</option>
         <option value="">None</option>
       </select>
     </div>
@@ -304,11 +324,61 @@ const FACETS = [
 const BY_KEY = Object.fromEntries(FACETS.map(f => [f.key, f]));
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0–9');
 const MARK_LABEL = { rec: 'Recommended by Samuel Mok', az: 'In the A–Z list', guide: 'In a discipline guide', cand: 'Candidate for a guide' };
+// Muted editorial palettes [rowBg, swatchDot]; #faf6eb warm cream stays exclusive to Recommended rows.
+const PALETTES = {
+  cost: {
+    'Free': ['#edf7f1', '#2d7d52'],
+    'Free basic usage': ['#edf4fa', '#2b6cb0'],
+    'Paid': ['#faeff1', '#b04356'],
+    'Trial': ['#f3effa', '#6f4ca8'],
+  },
+  phase: {
+    'Search': ['#eef4f9', '#326891'],
+    'Data': ['#eef6ef', '#387849'],
+    'Review': ['#ebf6f5', '#1d7a74'],
+    'Discovery': ['#f3effa', '#6b4fa2'],
+    'Publishing': ['#fbf0ec', '#b3593a'],
+    'Reference': ['#f9eff3', '#a34968'],
+    'Analysis': ['#eff1fa', '#4958a8'],
+    'Access': ['#ebf5f8', '#25748c'],
+    'Misc': ['#f2f3f5', '#66707a'],
+  },
+  type: {
+    'Classic Database': ['#eef4f9', '#2f6690'],
+    'Data & Metadata': ['#ebf5f7', '#1e7386'],
+    'Systematic Review': ['#ebf6f5', '#1c7c73'],
+    'Repository': ['#eef6f0', '#31784a'],
+    'AI Reading & Synthesis': ['#f0effb', '#5450ad'],
+    'AI Search': ['#f3effa', '#6a4ba8'],
+    'Reference Work': ['#eef1f8', '#4c5d99'],
+    'Preprint Server': ['#ecf7f3', '#247c62'],
+    'Bibliometrics': ['#f4f1f8', '#68528e'],
+    'Research Integrity': ['#faf0f1', '#a84452'],
+    'AI Deep Research': ['#f6eef9', '#85449c'],
+    'Reference Manager': ['#f9eff4', '#9c4670'],
+    'Journal & Policy Finder': ['#fbf0ec', '#b05b3c'],
+    'Browser Extension': ['#edf4f7', '#336d85'],
+    'Citation Mapping': ['#edf5fb', '#2870a8'],
+    'Clinical & Guidelines': ['#eaf7f6', '#1e807b'],
+    'Directory / Meta-tool': ['#eff5f6', '#3b7078'],
+    'Funding & Grants': ['#f0f6eb', '#587836'],
+    'API / MCP': ['#eff2f5', '#476378'],
+    'Open Educational Resources': ['#f2f7ec', '#557b32'],
+  },
+};
+function colorFor(field, val) {
+  if (!field || !val) return null;
+  const hit = PALETTES[field] && PALETTES[field][val];
+  if (hit) return hit;
+  let h = 0;
+  for (const ch of val) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return [`hsl(${h} 38% 95%)`, `hsl(${h} 45% 42%)`];
+}
 
 const tools = [];
 const base = {};  // facet key -> its values, largest group first in the full list. Fixed, so controls never jump.
 const state = {
-  q: '', group: 'phase', sort: ['title', 1], recFirst: true, open: -1,
+  q: '', group: 'phase', color: 'type', sort: ['title', 1], recFirst: true, open: -1,
   sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
 };
 const rows = $('#rows'), note = $('#note');
@@ -336,7 +406,7 @@ function buildFacets() {
     <details class="facet" ${f.open ? 'open' : ''} data-facet="${f.key}">
       <summary><span class="caps">${esc(f.label)}</span><span class="sel n" hidden></span></summary>
       ${base[f.key].map(v => `
-        <label class="fv"><input type="checkbox" value="${esc(v)}"><span>${esc(v)}</span><span class="dots"></span><span class="n"></span></label>`).join('')}
+        <label class="fv"><input type="checkbox" value="${esc(v)}"><span class="sw" hidden></span><span>${esc(v)}</span><span class="dots"></span><span class="n"></span></label>`).join('')}
     </details>`).join('');
   $('#keymarks').innerHTML = FACETS.filter(f => f.mark).map(f => `
     <button class="keybtn" data-facet="${f.key}" aria-pressed="false">
@@ -361,6 +431,10 @@ function updateFacets(counts) {
     for (const lab of $$('.fv', d)) {
       const box = $('input', lab);
       box.checked = state.sel[f.key].has(box.value);
+      const sw = $('.sw', lab);
+      const col = state.color === f.key ? colorFor(f.key, box.value) : null;
+      sw.hidden = !col;
+      if (col) sw.style.setProperty('--sw', col[1]);
       const count = counts[f.key].get(box.value) || 0;
       $('.n', lab).textContent = count || '';
       lab.classList.toggle('zero', !count);
@@ -383,18 +457,38 @@ function marks(t) {
     shown.map(m => `<svg class="mk${m[0] === 'rec' ? ' mk-rec' : ''}" aria-hidden="true"><title>${esc(MARK_LABEL[m[0]])}</title><use href="#m-${m[0]}"/></svg>`).join('')}</span>`;
 }
 
+function favIcon(t) {
+  if (t.icon) return `<span class="favbox"><img class="fav" src="${esc(t.icon)}" alt="" width="20" height="20" loading="lazy" decoding="async"></span>`;
+  const ch = (t.title.match(/[a-z0-9]/i) || ['#'])[0].toUpperCase();
+  return `<span class="favbox" aria-hidden="true"><span class="fav-fb">${esc(ch)}</span></span>`;
+}
+
+function attrCell(t, field, label) {
+  const col = state.color === field ? colorFor(field, t[field]) : null;
+  const dot = col ? `<span class="sw" style="--sw:${col[1]}" aria-hidden="true"></span>` : '';
+  return `<td class="attr" data-label="${label}">${dot}${esc(t[field])}</td>`;
+}
+
 function toolRow(t) {
   const open = state.open === t.i;
+  const col = !t.recommended && state.color ? colorFor(state.color, t[state.color]) : null;
+  const cls = `tool${t.recommended ? ' is-rec' : col ? ' colored' : ''}${open ? ' open' : ''}`;
+  const style = col ? ` style="--row-bg:${col[0]}"` : '';
   return `
-  <tr class="tool${t.recommended ? ' is-rec' : ''}${open ? ' open' : ''}" data-i="${t.i}">
+  <tr class="${cls}"${style} data-i="${t.i}">
     <td class="lead">
       <button class="exp" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} details for ${esc(t.title)}"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
-      ${link(t, 't')}${marks(t)}
-      <div class="ann">${esc(t.description)}</div>
+      <div class="lead-in">
+        ${favIcon(t)}
+        <div class="lead-txt">
+          ${link(t, 't')}${marks(t)}
+          <div class="ann">${esc(t.description)}</div>
+        </div>
+      </div>
     </td>
-    <td class="attr" data-label="Phase">${esc(t.phase)}</td>
-    <td class="attr" data-label="Type">${esc(t.type)}</td>
-    <td class="attr" data-label="Cost">${esc(t.cost)}</td>
+    ${attrCell(t, 'phase', 'Phase')}
+    ${attrCell(t, 'type', 'Type')}
+    ${attrCell(t, 'cost', 'Cost')}
     <td class="attr st ${tone(t.status)}" data-label="Status">${esc(t.status)}</td>
   </tr>`;
 }
@@ -488,6 +582,7 @@ function clearAll() {
 
 $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
 $('#group').addEventListener('change', e => { state.group = e.target.value; render(); });
+$('#color').addEventListener('change', e => { state.color = e.target.value; render(); });
 $('#keymarks').addEventListener('click', e => {
   const b = e.target.closest('.keybtn');
   if (!b) return;

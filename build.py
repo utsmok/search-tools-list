@@ -42,6 +42,13 @@ URL = re.compile(r"^https?://\S+$")
 def text(value):
     return str(value).strip() or None if value is not None else None
 
+def find_icon(clean_title: str, icons_dir: Path) -> str | None:
+    slug = re.sub(r"[^a-z0-9]+", "-", clean_title.lower()).strip("-")
+    for ext in ("svg", "png"):
+        if (icons_dir / f"{slug}.{ext}").is_file():
+            return f"icons/{slug}.{ext}"
+    return None
+
 
 def convert(src):
     sheet = openpyxl.load_workbook(src, data_only=True).active
@@ -71,6 +78,8 @@ def convert(src):
                 problems.append(f"row {n}: {k} is empty")
         if tool["url"] and not URL.match(tool["url"]):
             problems.append(f"row {n}: url is not http(s): {tool['url']!r}")
+        if tool["cleanTitle"] and (icon := find_icon(tool["cleanTitle"], Path(__file__).with_name("icons"))):
+            tool["icon"] = icon
         tools.append(tool)
     if problems:
         raise SystemExit(f"{src}: fix the sheet first\n  " + "\n  ".join(problems))
