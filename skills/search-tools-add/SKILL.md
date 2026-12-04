@@ -107,7 +107,16 @@ ssh -J servtop-ts root@192.168.2.122 'chmod 644 /usr/local/list/tools.json'
 curl -fsS https://list.samuelmok.cc/tools.json | jq '{updated, count: (.tools|length), last: .tools[-1].title}'
 ```
 
-If `index.html` also changed, copy `index.html` alongside `tools.json` with `chmod 644`.
+Copy `index.html` the same way when it changed, with `chmod 644`.
+
+When `uv run fetch_icons.py` changed `icons/`, sync the icons too. Caddy runs as user `caddy`, so the directory must keep its execute bit:
+
+```bash
+rsync -rlt --checksum -e "ssh -J servtop-ts" /home/sam/dev/search-tools-list/icons/ root@192.168.2.122:/usr/local/list/icons/
+ssh -J servtop-ts root@192.168.2.122 'chmod 755 /usr/local/list/icons; chmod 644 /usr/local/list/icons/*'
+```
+
+Never run `chmod 644 /usr/local/list/*`. The glob removes the execute bit from `icons/`, and every icon returns `403`.
 
 ## Step 6: Report what was added
 
