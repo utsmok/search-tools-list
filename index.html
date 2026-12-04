@@ -156,7 +156,14 @@ td.st.warn { color: var(--warn); }
 td.st.bad { color: var(--bad); }
 tr.group > td { position: sticky; top: calc(var(--mast-h) + var(--key-h) + var(--head-h)); z-index: 1; padding: 14px 12px 7px; border-bottom: 1.5px solid var(--ink); background: var(--paper); }
 tr.group > td > div { display: flex; align-items: baseline; gap: 12px; }
-tr.group h2 { margin: 0; font-size: 13px; color: var(--ink); }
+tr.group h2 { flex: 1; min-width: 0; margin: 0; }
+/* The negative margin grows the fold button into the cell padding, so the whole heading is the click target and the header keeps its height. */
+.gexp { display: flex; align-items: baseline; gap: 8px; width: 100%; margin: -8px 0 -4px; padding: 8px 0 4px; border: 0; border-radius: 3px; background: none; font-size: 13px; color: var(--ink); cursor: pointer; }
+.gexp .ic { flex: none; align-self: center; width: 10px; height: 10px; transition: transform 120ms; }
+.gexp[aria-expanded="true"] .ic { transform: rotate(90deg); }
+.gexp:hover { background: var(--petrol-line); color: var(--petrol); }
+/* A heading that has scrolled past sits under the headings stuck after it; focus lifts it so its ring and name stay visible. */
+tr.group:focus-within > td { z-index: 3; }
 tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink); }
 .rec { margin: 0; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 10.5rem minmax(0, 1fr); gap: 10px 20px; }
 .rec dt { padding-top: 2px; }
@@ -379,7 +386,7 @@ function colorFor(field, val) {
 const tools = [];
 const base = {};  // facet key -> its values, largest group first in the full list. Fixed, so controls never jump.
 const state = {
-  q: '', group: 'phase', color: 'type', sort: ['title', 1], recFirst: true, open: -1,
+  q: '', group: 'phase', color: 'type', sort: ['title', 1], recFirst: true, open: -1, folded: new Set(),
   sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
 };
 const rows = $('#rows'), note = $('#note');
@@ -539,9 +546,13 @@ function renderTable(shown) {
     for (const g of vals.length ? vals : [ungrouped]) groups.set(g, (groups.get(g) || []).concat(t));
   }
   const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
-  rows.innerHTML = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([name, list]) => `
-    <tr class="group"><td colspan="5"><div><h2 class="caps">${esc(name)}</h2><span class="dots"></span><span class="n">${list.length}</span></div></td></tr>
-    ${toolRows(list)}`).join('');
+  // A folded group keeps its heading and count; its rows return when it is opened again.
+  rows.innerHTML = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([name, list]) => {
+    const open = !state.folded.has(name);
+    return `
+    <tr class="group"><td colspan="5"><div><h2><button type="button" class="caps gexp" data-g="${esc(name)}" aria-expanded="${open}"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg>${esc(name)}<span class="dots"></span></button></h2><span class="n">${list.length}</span></div></td></tr>
+    ${open ? toolRows(list) : ''}`;
+  }).join('');
 }
 
 // Re-rendering the table drops focus, so a focused control inside it is focused again.
@@ -549,6 +560,8 @@ function render() {
   const active = document.activeElement;
   const row = active.closest && active.closest('#rows tr.tool');
   const ref = row && { i: row.dataset.i, cls: active.classList[0] };
+  const gexp = active.closest && active.closest('#rows .gexp');
+  const gref = gexp && gexp.dataset.g;
   const { shown, counts } = compute();
   const visible = tools.filter((_, i) => shown[i]);
   updateFacets(counts);
@@ -559,6 +572,10 @@ function render() {
   $('#result').textContent = visible.length === tools.length ? '' : `Showing ${visible.length} of ${tools.length} tools`;
   if (ref) {
     const again = $(`#rows tr.tool[data-i="${ref.i}"] .${ref.cls}`);
+    if (again) again.focus({ preventScroll: true });
+  }
+  if (gref) {
+    const again = $$('.gexp', rows).find(b => b.dataset.g === gref);
     if (again) again.focus({ preventScroll: true });
   }
 }
@@ -579,7 +596,7 @@ function clearAll() {
 }
 
 $('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
-$('#group').addEventListener('change', e => { state.group = e.target.value; render(); });
+$('#group').addEventListener('change', e => { state.group = e.target.value; state.folded.clear(); render(); });
 $('#color').addEventListener('change', e => { state.color = e.target.value; render(); });
 function syncStickyOffsets() {
   const root = document.documentElement.style;
@@ -668,6 +685,12 @@ rows.addEventListener('click', e => {
     render();
     const summary = $(`.facet[data-facet="${chip.dataset.facet}"] summary`);
     if (summary && summary.offsetParent) summary.focus();
+    return;
+  }
+  const gexp = e.target.closest('.gexp');
+  if (gexp) {
+    gexp.getAttribute('aria-expanded') === 'true' ? state.folded.add(gexp.dataset.g) : state.folded.delete(gexp.dataset.g);
+    render();
     return;
   }
   if (e.target.closest('a')) return;

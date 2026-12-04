@@ -6,7 +6,7 @@ Live site: [list.samuelmok.cc](https://list.samuelmok.cc/)
 
 ## What is in this repository
 
-- `index.html` — Single-file static HTML, CSS, and JavaScript viewer with no frameworks or external requests. Loads `tools.json` at runtime, groups entries by research phase by default, supports full-text search, multi-facet cross-filtering, interactive reference marks, expandable 15-column detail records, and full-table CSV export.
+- `index.html` — Single-file static HTML, CSS, and JavaScript viewer with no frameworks or external requests. Loads `tools.json` at runtime, groups entries by research phase by default, folds and unfolds single groups, supports full-text search, multi-facet cross-filtering, interactive reference marks, expandable 15-column detail records, and full-table CSV export.
 - `tools.json` — Generated data snapshot loaded by `index.html`.
 - `build.py` — Standalone Python script (`uv run build.py`) that validates `SearchToolsOverview.xlsx` and generates `tools.json`.
 - `add_tool.py` — Standalone Python script (`uv run add_tool.py ...`) that validates controlled vocabularies, checks for duplicates, appends a formatted row with Excel `Table2` formulas to `SearchToolsOverview.xlsx`, expands `Table2`, and rebuilds `tools.json`.
