@@ -32,6 +32,7 @@ COLUMNS = {  # sheet header -> tools.json field
     "in A-Z?": "inAZ",
     "Included in discipline guides for:": "guides",
     "Candidate to include in...": "candidates",
+    "Recommended?": "recommended",
 }
 LISTS = ("guides", "candidates")
 REQUIRED = ("title", "url", "description", "phase", "type", "cost", "status")
@@ -56,8 +57,9 @@ def convert(src):
         if not any(v not in (None, "") for v in row):
             continue
         raw = {COLUMNS[h]: v for h, v in zip(header, row) if h}
-        tool = {k: text(v) for k, v in raw.items() if k not in LISTS and k != "inAZ"}
+        tool = {k: text(v) for k, v in raw.items() if k not in LISTS and k not in ("inAZ", "recommended")}
         tool["inAZ"] = bool(raw["inAZ"])
+        tool["recommended"] = bool(raw.get("recommended"))
         if tool["title"] and not tool["cleanTitle"]:
             tool["cleanTitle"] = re.sub(r"[()\s,.]", "", tool["title"]).upper()
         if tool["cleanTitle"] and not tool["id"]:

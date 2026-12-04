@@ -19,6 +19,8 @@
   --petrol-line: rgba(11, 93, 112, .24);
   --tint: #e8f0f2;
   --tint-2: #f3f7f8;
+  --rec-bg: #faf6eb;
+  --rec-hover: #f3ecda;
   --mast-2: rgba(255, 255, 255, .85);
   --warn: #8a5400;
   --bad: #a52a2a;
@@ -119,8 +121,11 @@ th[aria-sort="ascending"] .ic, th[aria-sort="descending"] .ic { visibility: visi
 th[aria-sort="descending"] .ic { transform: rotate(180deg); }
 tbody td { padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 tr.tool { cursor: pointer; }
-tr.tool:hover, tr.tool.open, tr.detail { background: var(--tint-2); }
-tr.tool.open, tr.detail { background: var(--tint); }
+tr.tool.is-rec { background: var(--rec-bg); }
+tr.tool.is-rec td.lead { box-shadow: inset 3px 0 0 var(--petrol); }
+tr.tool:hover, tr.detail { background: var(--tint-2); }
+tr.tool.is-rec:hover { background: var(--rec-hover); }
+tr.tool.open, tr.tool.is-rec.open, tr.detail { background: var(--tint); }
 td.lead { position: relative; padding-left: 32px; overflow-wrap: anywhere; }
 .exp { position: absolute; left: 2px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--ink-3); cursor: pointer; }
 .exp:hover { background: var(--petrol-line); color: var(--petrol); }
@@ -130,6 +135,8 @@ td.lead { position: relative; padding-left: 32px; overflow-wrap: anywhere; }
 .t:hover, .t:focus-visible { text-decoration: underline; text-decoration-color: var(--petrol); }
 .marks { margin-left: 5px; color: var(--petrol); white-space: nowrap; }
 .marks .mk { display: inline-block; vertical-align: .3em; }
+.marks .mk-rec { width: 11px; height: 11px; vertical-align: .18em; }
+.keybtn .mk-rec { width: 11px; height: 11px; }
 .marks .mk + .mk { margin-left: 2px; }
 .ann { margin-top: 1px; padding-left: 1.25em; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
 tr.tool.open .ann { white-space: normal; overflow: visible; }
@@ -162,6 +169,8 @@ tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink
   thead th:first-child { padding-left: 0; }
   tbody td { padding: 0 4px; border: 0; }
   tr.tool { padding: 10px 0 12px; border-bottom: 1px solid var(--rule); }
+  tr.tool.is-rec { border-left: 3px solid var(--petrol); padding-left: 8px; }
+  tr.tool.is-rec td.lead { box-shadow: none; }
   td.attr { display: inline-block; margin: 4px 16px 0 0; font-size: 14px; }
   td.attr::before { content: attr(data-label); margin-right: 6px; font-family: var(--sans); font-size: var(--caps); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
   td.st { color: inherit; }
@@ -203,6 +212,7 @@ tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink
   <symbol id="i-dl" viewBox="0 0 16 16"><path d="M8 2.5v8M4.75 7.5 8 10.75l3.25-3.25M2.5 13.5h11"/></symbol>
   <symbol id="i-chev" viewBox="0 0 12 12"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></symbol>
   <symbol id="i-sort" viewBox="0 0 10 10"><path d="M5 1.5 9 8H1Z"/></symbol>
+  <symbol id="m-rec" viewBox="0 0 12 12"><path d="M6 1 7.45 4.1 10.85 4.55 8.35 6.9 9 10.25 6 8.6 3 10.25 3.65 6.9 1.15 4.55 4.55 4.1Z"/></symbol>
   <symbol id="m-az" viewBox="0 0 12 12"><path d="M6 1 11 6 6 11 1 6Z"/></symbol>
   <symbol id="m-guide" viewBox="0 0 12 12"><path d="M6 1.5 11 10.5H1Z"/></symbol>
   <symbol id="m-cand" viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M6 1.5 11 10.5H1Z"/></symbol>
@@ -286,18 +296,19 @@ const FACETS = [
   { key: 'status', label: 'Status', get: list('status') },
   { key: 'guide', label: 'Discipline guide', get: list('guides') },
   { key: 'cand', label: 'Candidate for', get: list('candidates') },
+  { key: 'rec', label: 'Recommended by Samuel Mok', mark: 'rec', get: t => (t.recommended ? ['yes'] : []) },
   { key: 'az', label: 'In the A–Z list', mark: 'az', get: t => (t.inAZ ? ['yes'] : []) },
   { key: 'guideany', label: 'In a discipline guide', mark: 'guide', get: any('guides') },
   { key: 'candany', label: 'Candidate for a guide', mark: 'cand', get: any('candidates') },
 ];
 const BY_KEY = Object.fromEntries(FACETS.map(f => [f.key, f]));
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0–9');
-const MARK_LABEL = { az: 'In the A–Z list', guide: 'In a discipline guide', cand: 'Candidate for a guide' };
+const MARK_LABEL = { rec: 'Recommended by Samuel Mok', az: 'In the A–Z list', guide: 'In a discipline guide', cand: 'Candidate for a guide' };
 
 const tools = [];
 const base = {};  // facet key -> its values, largest group first in the full list. Fixed, so controls never jump.
 const state = {
-  q: '', group: 'phase', sort: ['title', 1], open: -1,
+  q: '', group: 'phase', sort: ['title', 1], recFirst: true, open: -1,
   sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
 };
 const rows = $('#rows'), note = $('#note');
@@ -329,7 +340,7 @@ function buildFacets() {
     </details>`).join('');
   $('#keymarks').innerHTML = FACETS.filter(f => f.mark).map(f => `
     <button class="keybtn" data-facet="${f.key}" aria-pressed="false">
-      <svg class="mk" aria-hidden="true"><use href="#m-${f.mark}"/></svg>${esc(f.label)}<span class="n"></span>
+      <svg class="mk${f.mark === 'rec' ? ' mk-rec' : ''}" aria-hidden="true"><use href="#m-${f.mark}"/></svg>${esc(f.label)}<span class="n"></span>
     </button>`).join('');
 }
 
@@ -366,16 +377,16 @@ const link = (t, cls) => (/^https?:\/\//.test(t.url)
   : `<span class="${cls}">${esc(t.title)}</span>`);
 
 function marks(t) {
-  const shown = [['az', t.inAZ], ['guide', t.guides.length], ['cand', t.candidates.length]].filter(m => m[1]);
+  const shown = [['rec', t.recommended], ['az', t.inAZ], ['guide', t.guides.length], ['cand', t.candidates.length]].filter(m => m[1]);
   if (!shown.length) return '';
   return `<span class="marks" role="img" aria-label="${esc(shown.map(m => MARK_LABEL[m[0]]).join(', '))}">${
-    shown.map(m => `<svg class="mk" aria-hidden="true"><use href="#m-${m[0]}"/></svg>`).join('')}</span>`;
+    shown.map(m => `<svg class="mk${m[0] === 'rec' ? ' mk-rec' : ''}" aria-hidden="true"><title>${esc(MARK_LABEL[m[0]])}</title><use href="#m-${m[0]}"/></svg>`).join('')}</span>`;
 }
 
 function toolRow(t) {
   const open = state.open === t.i;
   return `
-  <tr class="tool${open ? ' open' : ''}" data-i="${t.i}">
+  <tr class="tool${t.recommended ? ' is-rec' : ''}${open ? ' open' : ''}" data-i="${t.i}">
     <td class="lead">
       <button class="exp" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} details for ${esc(t.title)}"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       ${link(t, 't')}${marks(t)}
@@ -402,6 +413,7 @@ function detailRow(t) {
     <dt class="caps">Data sources / coverage</dt><dd>${esc(t.sources)}</dd>
     <dt class="caps">Notes</dt><dd>${t.notes ? esc(t.notes) : '<span class="none">None</span>'}</dd>
     <dt class="caps">In the A–Z list</dt><dd>${t.inAZ ? 'Yes' : 'No'}</dd>
+    <dt class="caps">Recommended</dt><dd>${t.recommended ? 'Recommended by Samuel Mok' : 'No'}</dd>
     <dt class="caps">Discipline guides</dt><dd>${chips(t.guides, 'guide')}</dd>
     <dt class="caps">Candidate for</dt><dd>${chips(t.candidates, 'cand')}</dd>
     <dt class="caps">ID</dt><dd>${esc(t.id)} <span class="none">(clean title ${esc(t.cleanTitle)})</span></dd>
@@ -419,7 +431,7 @@ function renderTable(shown) {
   note.hidden = true;
   const [key, dir] = state.sort;
   const prim = key === 'title' ? (a, b) => coll.compare(a.title, b.title) : (a, b) => coll.compare(a[key], b[key]);
-  const bySort = (a, b) => prim(a, b) * dir || coll.compare(a.title, b.title);
+  const bySort = (a, b) => (state.recFirst ? (Number(!!b.recommended) - Number(!!a.recommended)) : 0) || prim(a, b) * dir || coll.compare(a.title, b.title);
   const toolRows = list => list.sort(bySort).map(t => toolRow(t) + (state.open === t.i ? detailRow(t) : '')).join('');
   if (!state.group) {
     rows.innerHTML = toolRows(shown);
@@ -449,7 +461,7 @@ function render() {
   const visible = tools.filter((_, i) => shown[i]);
   updateFacets(counts);
   for (const th of $$('thead th')) {
-    th.setAttribute('aria-sort', th.dataset.key === state.sort[0] ? (state.sort[1] > 0 ? 'ascending' : 'descending') : 'none');
+    th.setAttribute('aria-sort', !state.recFirst && th.dataset.key === state.sort[0] ? (state.sort[1] > 0 ? 'ascending' : 'descending') : 'none');
   }
   renderTable(visible);
   $('#result').textContent = visible.length === tools.length ? '' : `Showing ${visible.length} of ${tools.length} tools`;
@@ -468,6 +480,8 @@ function clearAll() {
   state.q = '';
   $('#q').value = '';
   for (const f of FACETS) state.sel[f.key].clear();
+  state.recFirst = true;
+  state.sort = ['title', 1];
   render();
   $('#q').focus();
 }
@@ -503,6 +517,7 @@ const CSV_COLS = [
   ['in A-Z?', t => (t.inAZ ? 'TRUE' : '')],
   ['Included in discipline guides for:', t => t.guides.join('; ')],
   ['Candidate to include in...', t => t.candidates.join('; ')],
+  ['Recommended?', t => (t.recommended ? 'TRUE' : '')],
 ];
 const csvCell = v => {
   const s = String(v ?? '');
@@ -533,7 +548,12 @@ $('#railbtn').addEventListener('click', e => {
 $('thead').addEventListener('click', e => {
   const th = e.target.closest('th');
   if (!th) return;
-  state.sort = state.sort[0] === th.dataset.key ? [th.dataset.key, -state.sort[1]] : [th.dataset.key, 1];
+  if (state.recFirst) {
+    state.recFirst = false;
+    state.sort = [th.dataset.key, 1];
+  } else {
+    state.sort = state.sort[0] === th.dataset.key ? [th.dataset.key, -state.sort[1]] : [th.dataset.key, 1];
+  }
   render();
 });
 rows.addEventListener('click', e => {

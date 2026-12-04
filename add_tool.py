@@ -122,6 +122,7 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--in-az", action="store_true", help="Mark as included in UT A-Z list")
     p.add_argument("--guides", default="", help="Semicolon-separated discipline guides")
     p.add_argument("--candidates", default="", help="Semicolon-separated candidate guides")
+    p.add_argument("--recommended", action="store_true", help="Mark as recommended by Samuel Mok")
     p.add_argument("--force", action="store_true", help="Allow duplicate title or URL")
     p.add_argument("--no-build", action="store_true", help="Skip regenerating tools.json")
     return p.parse_args()
@@ -151,7 +152,7 @@ def main() -> None:
 
     # Find last populated row inside Table2 (or sheet)
     last_row = ws.max_row
-    while last_row > 1 and not any(ws.cell(last_row, c).value not in (None, "") for c in range(1, 16)):
+    while last_row > 1 and not any(ws.cell(last_row, c).value not in (None, "") for c in range(1, ws.max_column + 1)):
         last_row -= 1
     new_row = last_row + 1
 
@@ -171,6 +172,7 @@ def main() -> None:
         "in A-Z?": True if args.in_az else None,
         "Included in discipline guides for:": guides,
         "Candidate to include in...": candidates,
+        "Recommended?": True if args.recommended else None,
     }
 
     for header_name, val in values.items():
