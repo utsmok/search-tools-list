@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T12:00:00Z",
+  "title": "Design System: Search tools overview",
+  "extensions": {
+    "colorMeta": {
+      "petrol": { "role": "primary", "displayName": "Petrol Ink", "canonical": "#0b5d70", "tonalRamp": ["#05262e", "#083d4a", "#0b5d70", "#187a91", "#469db1", "#85c2d0", "#c4e1e8", "#e8f0f2"] },
+      "paper": { "role": "neutral", "displayName": "Paper White", "canonical": "#ffffff", "tonalRamp": ["#14181b", "#2d3439", "#4b535a", "#66707a", "#9aa4ac", "#d5dade", "#f3f7f8", "#ffffff"] },
+      "ink": { "role": "neutral", "displayName": "Catalogue Ink", "canonical": "#14181b", "tonalRamp": ["#14181b", "#2d3439", "#4b535a", "#66707a", "#9aa4ac", "#d5dade", "#f3f7f8", "#ffffff"] },
+      "status-warn": { "role": "semantic", "displayName": "Caution Amber", "canonical": "#8a5400", "tonalRamp": ["#3b2300", "#5e3900", "#8a5400", "#b07014", "#d19438", "#e8bd7a", "#f5deb8", "#fcf3e3"] },
+      "status-bad": { "role": "semantic", "displayName": "Discontinued Red", "canonical": "#a52a2a", "tonalRamp": ["#451010", "#731b1b", "#a52a2a", "#c44949", "#db7676", "#eba6a6", "#f5d0d0", "#fcf0f0"] }
+    },
+    "typographyMeta": {
+      "masthead": { "displayName": "Masthead Title", "purpose": "Site title in petrol header band." },
+      "entry": { "displayName": "Register Entry", "purpose": "Serif titles, annotations, and table attribute values." },
+      "caps": { "displayName": "Small-Caps Label", "purpose": "Section headers, column headers, facet headers, and detail field labels." },
+      "ui": { "displayName": "Control Text", "purpose": "Facet options, buttons, and status messaging." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "state-transition", "value": "120ms", "purpose": "Key toggle inversion, chip hover, chevron rotation." }
+    ],
+    "breakpoints": [
+      { "name": "stacked-table", "value": "1179px" },
+      { "name": "collapsed-rail", "value": "759px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Key Toggle Button",
+      "kind": "button",
+      "refersTo": "key-toggle",
+      "description": "Reference-mark legend button that toggles filtering and reverses to white on petrol when active.",
+      "html": "<button class=\"ds-keybtn\" aria-pressed=\"false\"><svg class=\"ds-mk\" viewBox=\"0 0 12 12\"><path d=\"M6 1 11 6 6 11 1 6Z\"/></svg>In the A–Z list <span class=\"ds-n\">109</span></button>",
+      "css": ".ds-keybtn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border: 1px solid #d5dade; border-radius: 3px; background: #fff; font: 500 13px/1 system-ui, sans-serif; color: #14181b; cursor: pointer; } .ds-keybtn .ds-mk { width: 9px; height: 9px; fill: #0b5d70; } .ds-keybtn .ds-n { color: #4b535a; font-variant-numeric: tabular-nums; } .ds-keybtn[aria-pressed=\"true\"] { background: #0b5d70; border-color: #0b5d70; color: #fff; } .ds-keybtn[aria-pressed=\"true\"] .ds-mk { fill: #fff; }"
+    },
+    {
+      "name": "Discipline Guide Chip",
+      "kind": "chip",
+      "refersTo": "guide-chip",
+      "description": "Interactive filter chip inside expanded tool records.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">computer science</button>",
+      "css": ".ds-chip { height: 24px; padding: 0 8px; border: 1px solid #9aa4ac; border-radius: 3px; background: #fff; font: 400 13px/1 system-ui, sans-serif; color: #14181b; cursor: pointer; } .ds-chip:hover { border-color: #0b5d70; color: #0b5d70; }"
+    },
+    {
+      "name": "Facet Option Row",
+      "kind": "input",
+      "refersTo": "key-toggle",
+      "description": "Checkbox facet row with dotted leader and right-aligned tabular count.",
+      "html": "<label class=\"ds-fv\"><input type=\"checkbox\"><span>Search</span><span class=\"ds-dots\"></span><span class=\"ds-n\">234</span></label>",
+      "css": ".ds-fv { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font: 400 14px/20px system-ui, sans-serif; color: #14181b; background: #e8f0f2; } .ds-fv input { accent-color: #0b5d70; } .ds-dots { flex: 1; min-width: 12px; border-bottom: 1px dotted #9aa4ac; transform: translateY(4px); } .ds-n { color: #4b535a; font-size: 13px; font-variant-numeric: tabular-nums; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Library A–Z Index",
+    "overview": "The interface treats 507 research search tools like a printed library database register brought onto the web. Bold serif titles, hanging-indent annotations, small-caps section heads, dot-leader counts, and a three-mark reference key orient the reader without cards, shadows, or badge clutter.",
+    "keyCharacteristics": [
+      "Single-size serif entries with bold titles and hanging-indent annotations",
+      "One petrol accent on crisp white paper with pale petrol facet rail",
+      "Hairline entry rules and heavy ink structural rules instead of cards or shadows",
+      "Interactive reference-mark legend reversing to white on petrol when active"
+    ],
+    "rules": [
+      { "name": "Status-Only Semantic Color", "body": "Amber and red belong exclusively to non-active tool statuses.", "section": "colors" },
+      { "name": "Content vs Apparatus Type Split", "body": "Georgia serif carries tool content; system sans small caps carry headings, column labels, and counts.", "section": "typography" }
+    ],
+    "dos": [
+      "Keep all data density inside typographic rules, tabular numerals, and reference marks",
+      "Reserve amber and red strictly for non-active status text"
+    ],
+    "donts": [
+      "Introduce card containers, drop shadows, or colored pill badges for ordinary attributes",
+      "Add external CDN scripts, CSS frameworks, or web-font requests"
+    ]
+  }
+}

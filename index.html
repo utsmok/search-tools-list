@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search tools overview</title>
+<meta name="description" content="A sortable, searchable list of search tools for researchers: databases, repositories, review and reference tools, filtered by phase, cost, status and discipline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 1 11 6 6 11 1 6Z' fill='%230b5d70'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #14181b;
+  --ink-2: #4b535a;
+  --ink-3: #66707a;
+  --rule: #d5dade;
+  --rule-strong: #9aa4ac;
+  --petrol: #0b5d70;
+  --petrol-line: rgba(11, 93, 112, .24);
+  --tint: #e8f0f2;
+  --tint-2: #f3f7f8;
+  --mast-2: rgba(255, 255, 255, .85);
+  --warn: #8a5400;
+  --bad: #a52a2a;
+  --serif: Georgia, "Noto Serif", "DejaVu Serif", serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --size: 15px;
+  --caps: 12px;
+  --mast-h: 64px;
+  --head-h: 38px;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scrollbar-color: var(--rule-strong) var(--paper); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--size)/1.3 var(--serif); }
+::selection { background: var(--petrol); color: #fff; }
+:focus-visible { outline: 2px solid var(--petrol); outline-offset: 2px; }
+.mast :focus-visible { outline-color: #fff; }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--petrol); }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.caps { font-family: var(--sans); font-size: var(--caps); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
+.n { font-family: var(--sans); font-variant-numeric: tabular-nums; }
+.ic { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.mk { flex: none; width: 9px; height: 9px; fill: currentColor; }
+.dots { flex: 1; min-width: 12px; border-bottom: 1px dotted var(--rule-strong); transform: translateY(-.2em); }
+
+/* Masthead */
+.mast {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px 24px;
+  min-height: var(--mast-h); padding: 8px 24px;
+  background: var(--petrol); color: #fff;
+}
+.mast h1 { margin: 0; font: 600 20px/1.2 var(--sans); letter-spacing: -.01em; }
+#tally { margin: 2px 0 0; font: 400 13px/1.3 var(--sans); color: var(--mast-2); }
+.mast-controls { display: flex; flex: 1 1 auto; justify-content: flex-end; align-items: center; gap: 16px; }
+.search { position: relative; flex: 1 1 220px; max-width: 360px; }
+.search .ic { position: absolute; left: 11px; top: 50%; width: 16px; height: 16px; margin-top: -8px; stroke: var(--ink-3); pointer-events: none; }
+#q { display: block; width: 100%; height: 40px; padding: 0 12px 0 36px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); font: 400 15px/1 var(--sans); caret-color: var(--petrol); }
+#q::placeholder { color: var(--ink-3); opacity: 1; }
+.groupby { display: flex; align-items: center; gap: 8px; }
+.groupby .caps { color: var(--mast-2); }
+#group { height: 40px; padding: 0 8px; border: 0; border-radius: 3px; background: #fff; color: var(--ink); font: 500 15px/1 var(--sans); cursor: pointer; }
+
+/* Key line */
+.keybar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; padding: 10px 24px; border-bottom: 2px solid var(--ink); }
+.key { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-right: auto; }
+#keymarks { display: contents; }
+.keybtn, .btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+  border: 1px solid var(--rule); border-radius: 3px; background: transparent;
+  font: 500 13px/1 var(--sans); color: var(--ink); cursor: pointer;
+  transition: background-color 120ms, border-color 120ms, color 120ms;
+}
+.keybtn:hover, .btn:hover:not(:disabled) { background: var(--tint-2); border-color: var(--rule-strong); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn .ic { width: 14px; height: 14px; }
+.keybtn[aria-pressed="true"], .chip[aria-pressed="true"] { background: var(--petrol); border-color: var(--petrol); color: #fff; }
+.keybtn .mk { color: var(--petrol); }
+.keybtn[aria-pressed="true"] .mk { color: #fff; }
+.keybtn .n { color: var(--ink-2); font-size: 13px; }
+.keybtn[aria-pressed="true"] .n { color: var(--mast-2); }
+.result { margin: 0; font: 400 13px/1.4 var(--sans); color: var(--ink-2); }
+.result:empty { display: none; }
+
+/* Facet rail */
+.body { display: grid; grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+.rail {
+  position: sticky; top: var(--mast-h);
+  max-height: calc(100vh - var(--mast-h)); overflow-y: auto;
+  padding: 8px 20px 32px 24px; background: var(--tint);
+  font-family: var(--sans);
+}
+.facet + .facet { margin-top: 8px; border-top: 1px solid var(--petrol-line); }
+.facet summary { display: flex; align-items: center; gap: 8px; padding: 11px 0 6px; cursor: pointer; list-style: none; color: var(--ink); }
+.facet summary::-webkit-details-marker { display: none; }
+.facet summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px 3px 2px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 120ms; }
+.facet[open] > summary::before { margin-bottom: 0; transform: rotate(45deg); }
+.facet summary .sel { margin-left: auto; padding: 1px 6px; border-radius: 9px; background: var(--petrol); color: #fff; font-size: 12px; line-height: 16px; }
+.fv { display: flex; align-items: center; gap: 8px; margin: 0 -8px; padding: 4px 8px; border-radius: 3px; font-size: 14px; line-height: 20px; cursor: pointer; }
+.fv:hover { background: var(--petrol-line); }
+.fv input { flex: none; width: 15px; height: 15px; margin: 0; accent-color: var(--petrol); }
+.fv .dots { transform: translateY(4px); }
+.fv .n { color: var(--ink-2); font-size: 13px; }
+.fv.zero, .fv.zero .n { color: var(--ink-3); }
+
+/* Register */
+.list { min-width: 0; padding: 0 24px 64px; }
+table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.c-phase { width: 104px; } .c-type { width: 168px; } .c-cost { width: 160px; } .c-status { width: 140px; }
+thead th { position: sticky; top: var(--mast-h); z-index: 2; height: var(--head-h); padding: 0 12px; border-bottom: 2px solid var(--ink); background: var(--paper); text-align: left; }
+thead th:first-child { padding-left: 32px; }
+thead th button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; cursor: pointer; }
+thead th button:hover { color: var(--petrol); }
+thead .ic { width: 9px; height: 9px; fill: currentColor; stroke: none; visibility: hidden; }
+th[aria-sort="ascending"] .ic, th[aria-sort="descending"] .ic { visibility: visible; }
+th[aria-sort="descending"] .ic { transform: rotate(180deg); }
+tbody td { padding: 7px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+tr.tool { cursor: pointer; }
+tr.tool:hover, tr.tool.open, tr.detail { background: var(--tint-2); }
+tr.tool.open, tr.detail { background: var(--tint); }
+td.lead { position: relative; padding-left: 32px; overflow-wrap: anywhere; }
+.exp { position: absolute; left: 2px; top: 8px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--ink-3); cursor: pointer; }
+.exp:hover { background: var(--petrol-line); color: var(--petrol); }
+.exp .ic { width: 10px; height: 10px; transition: transform 120ms; }
+.exp[aria-expanded="true"] .ic { transform: rotate(90deg); }
+.t { font-weight: 700; text-decoration: none; }
+.t:hover, .t:focus-visible { text-decoration: underline; text-decoration-color: var(--petrol); }
+.marks { margin-left: 5px; color: var(--petrol); white-space: nowrap; }
+.marks .mk { display: inline-block; vertical-align: .3em; }
+.marks .mk + .mk { margin-left: 2px; }
+.ann { margin-top: 1px; padding-left: 1.25em; overflow: hidden; color: var(--ink-2); text-overflow: ellipsis; white-space: nowrap; }
+tr.tool.open .ann { white-space: normal; overflow: visible; }
+td.attr { line-height: 1.3; overflow-wrap: anywhere; }
+td.st { color: var(--ink-3); }
+td.st.warn { color: var(--warn); }
+td.st.bad { color: var(--bad); }
+tr.group > td { position: sticky; top: calc(var(--mast-h) + var(--head-h)); z-index: 1; padding: 14px 12px 7px; border-bottom: 1.5px solid var(--ink); background: var(--paper); }
+tr.group > td > div { display: flex; align-items: baseline; gap: 12px; }
+tr.group h2 { margin: 0; font-size: 13px; color: var(--ink); }
+tr.detail > td { padding: 2px 12px 18px 32px; border-bottom: 2px solid var(--ink); }
+.rec { margin: 0; display: grid; grid-template-columns: 10.5rem minmax(0, 1fr) 10.5rem minmax(0, 1fr); gap: 10px 20px; }
+.rec dt { padding-top: 2px; }
+.rec dd { margin: 0; overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 24px; padding: 0 8px; border: 1px solid var(--rule-strong); border-radius: 3px; background: #fff; font: 400 13px/1 var(--sans); cursor: pointer; transition: background-color 120ms, border-color 120ms, color 120ms; }
+.chip:hover { border-color: var(--petrol); color: var(--petrol); }
+.none { color: var(--ink-3); }
+.state { padding: 48px 12px; text-align: center; color: var(--ink-2); }
+.state p { margin: 0 0 12px; }
+.state.err { color: var(--bad); }
+#railbtn { display: none; }
+
+/* Below 1180px the five columns no longer fit: rows stack and the sort heads become a bar. */
+@media (max-width: 1179px) {
+  table, thead, tbody, tr, td { display: block; }
+  thead { position: sticky; top: var(--mast-h); z-index: 2; padding: 0 4px; border-bottom: 2px solid var(--ink); background: var(--paper); }
+  thead tr { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 6px 0; }
+  thead th { display: block; position: static; height: auto; padding: 4px 0; border: 0; }
+  thead th:first-child { padding-left: 0; }
+  tbody td { padding: 0 4px; border: 0; }
+  tr.tool { padding: 10px 0 12px; border-bottom: 1px solid var(--rule); }
+  td.attr { display: inline-block; margin: 4px 16px 0 0; font-size: 14px; }
+  td.attr::before { content: attr(data-label); margin-right: 6px; font-family: var(--sans); font-size: var(--caps); font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); }
+  td.st { color: inherit; }
+  td.st.warn { color: var(--warn); }
+  td.st.bad { color: var(--bad); }
+  tr.group > td { position: static; padding: 16px 4px 6px; }
+  tr.detail > td { padding: 2px 4px 18px 28px; border-bottom: 2px solid var(--ink); }
+}
+
+/* Below 760px the rail folds behind a button and nothing stays pinned. */
+@media (max-width: 759px) {
+  :root { --mast-h: 0px; }
+  .mast { position: static; flex-wrap: wrap; padding: 12px 16px; }
+  .mast-controls { flex-wrap: wrap; }
+  .search { flex: 1 1 100%; max-width: none; }
+  .keybar { gap: 6px 8px; padding: 8px 16px; }
+  .key { gap: 6px; margin-right: 0; }
+  .keybtn { height: 28px; padding: 0 8px; gap: 6px; font-size: 12px; }
+  .keybtn .n { font-size: 12px; }
+  .result { flex: 1 1 100%; margin-left: 0; }
+  #railbtn { display: inline-flex; height: 28px; padding: 0 10px; font-size: 12px; }
+  #csv { height: 28px; padding: 0 10px; gap: 6px; font-size: 12px; }
+  .body { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; position: static; max-height: none; padding: 4px 16px 16px; border-bottom: 2px solid var(--ink); }
+  body.rail-open .rail { display: block; }
+  .list { padding: 0 16px 48px; }
+  thead { position: static; }
+  .rec { grid-template-columns: minmax(0, 1fr); gap: 2px 0; }
+  .rec dd { margin-bottom: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<svg hidden aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 16 16"><path d="M8 2.5v8M4.75 7.5 8 10.75l3.25-3.25M2.5 13.5h11"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 12 12"><path d="m4.5 2.5 3.5 3.5-3.5 3.5"/></symbol>
+  <symbol id="i-sort" viewBox="0 0 10 10"><path d="M5 1.5 9 8H1Z"/></symbol>
+  <symbol id="m-az" viewBox="0 0 12 12"><path d="M6 1 11 6 6 11 1 6Z"/></symbol>
+  <symbol id="m-guide" viewBox="0 0 12 12"><path d="M6 1.5 11 10.5H1Z"/></symbol>
+  <symbol id="m-cand" viewBox="0 0 12 12"><path fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M6 1.5 11 10.5H1Z"/></symbol>
+</svg>
+
+<header class="mast">
+  <div>
+    <h1>Search tools</h1>
+    <p id="tally">Loading tools…</p>
+  </div>
+  <div class="mast-controls">
+    <div class="search">
+      <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr-only" for="q">Search tools</label>
+      <input id="q" type="search" placeholder="Search titles, owners, sources…" autocomplete="off">
+    </div>
+    <div class="groupby">
+      <label class="caps" for="group">Group by</label>
+      <select id="group">
+        <option value="phase">Phase</option>
+        <option value="cost">Cost</option>
+        <option value="type">Type</option>
+        <option value="status">Status</option>
+        <option value="guide">Discipline guide</option>
+        <option value="cand">Candidate for</option>
+        <option value="letter">Title (A–Z)</option>
+        <option value="">None</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="keybar">
+  <div class="key" role="group" aria-label="Key">
+    <span class="caps">Key</span>
+    <span id="keymarks"></span>
+  </div>
+  <button id="railbtn" class="btn" aria-expanded="false" aria-controls="rail">Filters</button>
+  <p id="result" class="result" aria-live="polite"></p>
+  <button id="clear" class="btn" hidden>Clear all filters</button>
+  <button id="csv" class="btn" type="button" disabled><svg class="ic" aria-hidden="true"><use href="#i-dl"/></svg>Download CSV</button>
+</div>
+
+<main class="body">
+  <aside id="rail" class="rail" aria-label="Filters"></aside>
+  <div class="list">
+    <noscript><p class="state">This page needs JavaScript to search, filter and sort the list.</p></noscript>
+    <table>
+      <colgroup><col><col class="c-phase"><col class="c-type"><col class="c-cost"><col class="c-status"></colgroup>
+      <thead>
+        <tr>
+          <th scope="col" data-key="title"><button type="button" class="caps">Tool<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+          <th scope="col" data-key="phase"><button type="button" class="caps">Phase<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+          <th scope="col" data-key="type"><button type="button" class="caps">Type<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+          <th scope="col" data-key="cost"><button type="button" class="caps">Cost<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+          <th scope="col" data-key="status"><button type="button" class="caps">Status<svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg></button></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div id="note" class="state" role="status"><p>Loading tools…</p></div>
+  </div>
+</main>
+
+<script>
+'use strict';
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const coll = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
+
+const list = key => t => [].concat(t[key]);
+const any = key => t => (t[key].length ? ['yes'] : []);
+// A facet is one filterable property; `get` lists the values a tool carries.
+// A facet with `mark` is a single toggle in the key line. The others are groups in the rail.
+const FACETS = [
+  { key: 'phase', label: 'Phase', get: list('phase'), open: true },
+  { key: 'cost', label: 'Cost', get: list('cost'), open: true },
+  { key: 'type', label: 'Type', get: list('type') },
+  { key: 'status', label: 'Status', get: list('status') },
+  { key: 'guide', label: 'Discipline guide', get: list('guides') },
+  { key: 'cand', label: 'Candidate for', get: list('candidates') },
+  { key: 'az', label: 'In the A–Z list', mark: 'az', get: t => (t.inAZ ? ['yes'] : []) },
+  { key: 'guideany', label: 'In a discipline guide', mark: 'guide', get: any('guides') },
+  { key: 'candany', label: 'Candidate for a guide', mark: 'cand', get: any('candidates') },
+];
+const BY_KEY = Object.fromEntries(FACETS.map(f => [f.key, f]));
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').concat('0–9');
+const MARK_LABEL = { az: 'In the A–Z list', guide: 'In a discipline guide', cand: 'Candidate for a guide' };
+
+const tools = [];
+const base = {};  // facet key -> its values, largest group first in the full list. Fixed, so controls never jump.
+const state = {
+  q: '', group: 'phase', sort: ['title', 1], open: -1,
+  sel: Object.fromEntries(FACETS.map(f => [f.key, new Set()])),
+};
+const rows = $('#rows'), note = $('#note');
+
+// Which tools pass every filter, plus for each facet value how many tools pass everything else.
+function compute() {
+  const terms = fold(state.q).split(/\s+/).filter(Boolean);
+  const text = tools.map(t => terms.every(s => t.search.includes(s)));
+  const pass = FACETS.map(f => tools.map(t => !state.sel[f.key].size || f.get(t).some(v => state.sel[f.key].has(v))));
+  const shown = tools.map((_, i) => text[i] && pass.every(p => p[i]));
+  const counts = {};
+  FACETS.forEach((f, k) => {
+    const m = new Map();
+    tools.forEach((t, i) => {
+      if (!text[i] || !pass.every((p, j) => j === k || p[i])) return;
+      for (const v of f.get(t)) m.set(v, (m.get(v) || 0) + 1);
+    });
+    counts[f.key] = m;
+  });
+  return { shown, counts };
+}
+
+function buildFacets() {
+  $('#rail').innerHTML = FACETS.filter(f => !f.mark).map(f => `
+    <details class="facet" ${f.open ? 'open' : ''} data-facet="${f.key}">
+      <summary><span class="caps">${esc(f.label)}</span><span class="sel n" hidden></span></summary>
+      ${base[f.key].map(v => `
+        <label class="fv"><input type="checkbox" value="${esc(v)}"><span>${esc(v)}</span><span class="dots"></span><span class="n"></span></label>`).join('')}
+    </details>`).join('');
+  $('#keymarks').innerHTML = FACETS.filter(f => f.mark).map(f => `
+    <button class="keybtn" data-facet="${f.key}" aria-pressed="false">
+      <svg class="mk" aria-hidden="true"><use href="#m-${f.mark}"/></svg>${esc(f.label)}<span class="n"></span>
+    </button>`).join('');
+}
+
+function updateFacets(counts) {
+  for (const f of FACETS) {
+    const n = state.sel[f.key].size;
+    if (f.mark) {
+      const b = $(`.keybtn[data-facet="${f.key}"]`);
+      b.setAttribute('aria-pressed', n > 0);
+      $('.n', b).textContent = counts[f.key].get('yes') || 0;
+      continue;
+    }
+    const d = $(`.facet[data-facet="${f.key}"]`);
+    d.open = d.open || n > 0;  // a chosen value never hides inside a closed group
+    const badge = $('.sel', d);
+    badge.hidden = !n;
+    badge.textContent = n;
+    for (const lab of $$('.fv', d)) {
+      const box = $('input', lab);
+      box.checked = state.sel[f.key].has(box.value);
+      const count = counts[f.key].get(box.value) || 0;
+      $('.n', lab).textContent = count || '';
+      lab.classList.toggle('zero', !count);
+    }
+  }
+  const chosen = FACETS.reduce((sum, f) => sum + state.sel[f.key].size, 0);
+  $('#clear').hidden = !(chosen || state.q.trim());
+  $('#railbtn').textContent = chosen ? `Filters · ${chosen}` : 'Filters';
+}
+
+const tone = status => (status === 'Active' ? '' : /^(Caution|Unmaintained)$/.test(status) ? 'warn' : 'bad');
+const link = (t, cls) => (/^https?:\/\//.test(t.url)
+  ? `<a class="${cls}" href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>`
+  : `<span class="${cls}">${esc(t.title)}</span>`);
+
+function marks(t) {
+  const shown = [['az', t.inAZ], ['guide', t.guides.length], ['cand', t.candidates.length]].filter(m => m[1]);
+  if (!shown.length) return '';
+  return `<span class="marks" role="img" aria-label="${esc(shown.map(m => MARK_LABEL[m[0]]).join(', '))}">${
+    shown.map(m => `<svg class="mk" aria-hidden="true"><use href="#m-${m[0]}"/></svg>`).join('')}</span>`;
+}
+
+function toolRow(t) {
+  const open = state.open === t.i;
+  return `
+  <tr class="tool${open ? ' open' : ''}" data-i="${t.i}">
+    <td class="lead">
+      <button class="exp" aria-expanded="${open}" aria-label="${open ? 'Hide' : 'Show'} details for ${esc(t.title)}"><svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
+      ${link(t, 't')}${marks(t)}
+      <div class="ann">${esc(t.description)}</div>
+    </td>
+    <td class="attr" data-label="Phase">${esc(t.phase)}</td>
+    <td class="attr" data-label="Type">${esc(t.type)}</td>
+    <td class="attr" data-label="Cost">${esc(t.cost)}</td>
+    <td class="attr st ${tone(t.status)}" data-label="Status">${esc(t.status)}</td>
+  </tr>`;
+}
+
+function chips(values, facet) {
+  if (!values.length) return '<span class="none">None</span>';
+  return `<div class="chips">${values.map(v =>
+    `<button class="chip" data-facet="${facet}" data-value="${esc(v)}" aria-pressed="${state.sel[facet].has(v)}">${esc(v)}</button>`).join('')}</div>`;
+}
+
+function detailRow(t) {
+  return `
+  <tr class="detail"><td colspan="5"><dl class="rec">
+    <dt class="caps">Owner</dt><dd>${esc(t.owner)}</dd>
+    <dt class="caps">Website</dt><dd>${/^https?:\/\//.test(t.url) ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.url)}</a>` : esc(t.url)}</dd>
+    <dt class="caps">Data sources / coverage</dt><dd>${esc(t.sources)}</dd>
+    <dt class="caps">Notes</dt><dd>${t.notes ? esc(t.notes) : '<span class="none">None</span>'}</dd>
+    <dt class="caps">In the A–Z list</dt><dd>${t.inAZ ? 'Yes' : 'No'}</dd>
+    <dt class="caps">Discipline guides</dt><dd>${chips(t.guides, 'guide')}</dd>
+    <dt class="caps">Candidate for</dt><dd>${chips(t.candidates, 'cand')}</dd>
+    <dt class="caps">ID</dt><dd>${esc(t.id)} <span class="none">(clean title ${esc(t.cleanTitle)})</span></dd>
+  </dl></td></tr>`;
+}
+
+function renderTable(shown) {
+  if (!shown.length) {
+    rows.innerHTML = '';
+    note.hidden = false;
+    note.classList.remove('err');
+    note.innerHTML = '<p>No tools match the search and filters.</p><button class="btn" data-act="clear">Clear search and filters</button>';
+    return;
+  }
+  note.hidden = true;
+  const [key, dir] = state.sort;
+  const prim = key === 'title' ? (a, b) => coll.compare(a.title, b.title) : (a, b) => coll.compare(a[key], b[key]);
+  const bySort = (a, b) => prim(a, b) * dir || coll.compare(a.title, b.title);
+  const toolRows = list => list.sort(bySort).map(t => toolRow(t) + (state.open === t.i ? detailRow(t) : '')).join('');
+  if (!state.group) {
+    rows.innerHTML = toolRows(shown);
+    return;
+  }
+  // A tool with several values (a guide, a candidate list) appears under each of them.
+  const get = state.group === 'letter' ? t => [t.letter] : BY_KEY[state.group].get;
+  const order = state.group === 'letter' ? LETTERS : base[state.group];
+  const groups = new Map();
+  const ungrouped = state.group === 'guide' ? 'Not in a discipline guide' : state.group === 'cand' ? 'Not a candidate' : 'Other';
+  for (const t of shown) {
+    const vals = get(t);
+    for (const g of vals.length ? vals : [ungrouped]) groups.set(g, (groups.get(g) || []).concat(t));
+  }
+  const rank = g => { const i = order.indexOf(g); return i < 0 ? order.length : i; };
+  rows.innerHTML = [...groups].sort((a, b) => rank(a[0]) - rank(b[0])).map(([name, list]) => `
+    <tr class="group"><td colspan="5"><div><h2 class="caps">${esc(name)}</h2><span class="dots"></span><span class="n">${list.length}</span></div></td></tr>
+    ${toolRows(list)}`).join('');
+}
+
+// Re-rendering the table drops focus, so a focused control inside it is focused again.
+function render() {
+  const active = document.activeElement;
+  const row = active.closest && active.closest('#rows tr.tool');
+  const ref = row && { i: row.dataset.i, cls: active.classList[0] };
+  const { shown, counts } = compute();
+  const visible = tools.filter((_, i) => shown[i]);
+  updateFacets(counts);
+  for (const th of $$('thead th')) {
+    th.setAttribute('aria-sort', th.dataset.key === state.sort[0] ? (state.sort[1] > 0 ? 'ascending' : 'descending') : 'none');
+  }
+  renderTable(visible);
+  $('#result').textContent = visible.length === tools.length ? '' : `Showing ${visible.length} of ${tools.length} tools`;
+  if (ref) {
+    const again = $(`#rows tr.tool[data-i="${ref.i}"] .${ref.cls}`);
+    if (again) again.focus({ preventScroll: true });
+  }
+}
+
+function toggleFacet(facet, value) {
+  const sel = state.sel[facet];
+  sel.has(value) ? sel.delete(value) : sel.add(value);
+}
+
+function clearAll() {
+  state.q = '';
+  $('#q').value = '';
+  for (const f of FACETS) state.sel[f.key].clear();
+  render();
+  $('#q').focus();
+}
+
+$('#q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('#group').addEventListener('change', e => { state.group = e.target.value; render(); });
+$('#keymarks').addEventListener('click', e => {
+  const b = e.target.closest('.keybtn');
+  if (!b) return;
+  toggleFacet(b.dataset.facet, 'yes');
+  render();
+});
+$('#rail').addEventListener('change', e => {
+  const box = e.target;
+  if (box.type !== 'checkbox') return;
+  toggleFacet(box.closest('.facet').dataset.facet, box.value);
+  render();
+});
+$('#clear').addEventListener('click', clearAll);
+const CSV_COLS = [
+  ['Title', t => t.title],
+  ['clean_title', t => t.cleanTitle],
+  ['ID', t => t.id],
+  ['Description', t => t.description],
+  ['Address', t => t.url],
+  ['Cost', t => t.cost],
+  ['Phase', t => t.phase],
+  ['Company / Owner', t => t.owner],
+  ['Status', t => t.status],
+  ['Type', t => t.type],
+  ['Data Sources / Coverage', t => t.sources],
+  ['Notes', t => t.notes],
+  ['in A-Z?', t => (t.inAZ ? 'TRUE' : '')],
+  ['Included in discipline guides for:', t => t.guides.join('; ')],
+  ['Candidate to include in...', t => t.candidates.join('; ')],
+];
+const csvCell = v => {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+let updatedDate = '';
+$('#csv').addEventListener('click', () => {
+  if (!tools.length) return;
+  const sorted = [...tools].sort((a, b) => coll.compare(a.title, b.title));
+  const lines = [
+    CSV_COLS.map(([name]) => csvCell(name)).join(','),
+    ...sorted.map(t => CSV_COLS.map(([, get]) => csvCell(get(t))).join(',')),
+  ];
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement('a'), { href: url, download: `search-tools-${updatedDate || 'export'}.csv` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+note.addEventListener('click', e => {
+  if (!e.target.closest('.btn')) return;
+  e.target.dataset.act === 'reload' ? location.reload() : clearAll();
+});
+$('#railbtn').addEventListener('click', e => {
+  const open = document.body.classList.toggle('rail-open');
+  e.currentTarget.setAttribute('aria-expanded', open);
+});
+$('thead').addEventListener('click', e => {
+  const th = e.target.closest('th');
+  if (!th) return;
+  state.sort = state.sort[0] === th.dataset.key ? [th.dataset.key, -state.sort[1]] : [th.dataset.key, 1];
+  render();
+});
+rows.addEventListener('click', e => {
+  const chip = e.target.closest('.chip');
+  if (chip) {
+    toggleFacet(chip.dataset.facet, chip.dataset.value);
+    render();
+    const summary = $(`.facet[data-facet="${chip.dataset.facet}"] summary`);
+    if (summary && summary.offsetParent) summary.focus();
+    return;
+  }
+  if (e.target.closest('a')) return;
+  const hit = e.target.closest('.exp') || e.target.closest('tr.tool');
+  if (!hit) return;
+  const i = +hit.closest('tr').dataset.i;
+  state.open = state.open === i ? -1 : i;
+  render();
+});
+
+(async () => {
+  let data;
+  try {
+    const res = await fetch('tools.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error(res.status);
+    data = await res.json();
+    if (!data.tools.length) throw new Error('empty');
+  } catch {
+    $('#tally').textContent = 'Not loaded';
+    note.hidden = false;
+    note.classList.add('err');
+    note.innerHTML = '<p>The tool list did not load.</p><button class="btn" data-act="reload">Reload the page</button>';
+    return;
+  }
+  tools.push(...data.tools);
+  tools.forEach((t, i) => {
+    t.i = i;
+    t.letter = (t.title.match(/[a-z0-9]/i) || ['#'])[0].toUpperCase();
+    if (/\d/.test(t.letter)) t.letter = '0–9';
+    t.search = fold([t.title, t.cleanTitle, t.id, t.description, t.url, t.cost, t.phase, t.owner, t.status, t.type, t.sources, t.notes, t.guides.join(' '), t.candidates.join(' ')].join(' '));
+  });
+  for (const f of FACETS) {
+    const count = new Map();
+    for (const t of tools) for (const v of f.get(t)) count.set(v, (count.get(v) || 0) + 1);
+    base[f.key] = [...count].sort((a, b) => b[1] - a[1] || coll.compare(a[0], b[0])).map(([v]) => v);
+  }
+  updatedDate = data.updated;
+  $('#csv').disabled = false;
+  const [y, m, d] = data.updated.split('-').map(Number);
+  $('#tally').textContent = `${tools.length} tools · updated ${d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`;
+  buildFacets();
+  render();
+})();
+</script>
+</body>
+</html>
